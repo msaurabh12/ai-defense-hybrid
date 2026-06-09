@@ -1,0 +1,255 @@
+#################################################################
+# Common Variables (shared across both providers)
+#################################################################
+
+variable "name_prefix" {
+  type        = string
+  description = "Name prefix applied to all resources in both providers."
+  default     = "ai-def"
+}
+
+variable "subnet_netmask" {
+  type        = number
+  description = "Subnet netmask for both providers."
+  default     = 24
+}
+
+variable "gpu_node_pool_name" {
+  type        = string
+  description = "GPU node pool name used in both clusters."
+  default     = "aidefnp1"
+}
+
+variable "gpu_node_count" {
+  type        = number
+  description = "Number of GPU nodes in each cluster."
+  default     = 4
+}
+
+variable "gpu_model" {
+  type        = string
+  description = "NVIDIA GPU model. Must be A100 or H100 (L40S is AWS-only)."
+  default     = "H100"
+
+  validation {
+    condition     = contains(["A100", "H100"], var.gpu_model)
+    error_message = "For Azure+GCP deployment, gpu_model must be A100 or H100."
+  }
+}
+
+variable "admin_username" {
+  type        = string
+  description = "SSH admin username for cluster nodes in both providers."
+  default     = "aidepadmin"
+}
+
+variable "dns_zone_name" {
+  type        = string
+  description = "DNS zone name used by both providers."
+  default     = "gruveai.com"
+}
+
+variable "dns_record_ttl" {
+  type        = number
+  description = "TTL in seconds for DNS A-records in both providers."
+  default     = 60
+}
+
+variable "use_custom_certificate" {
+  type        = bool
+  description = "Set to true to use a custom TLS certificate for both providers."
+  default     = false
+}
+
+variable "aidef_api_key" {
+  type        = string
+  description = "Cisco AI Defense Hybrid Connector API key. If not provided, a placeholder is inserted for manual replacement."
+  default     = ""
+  sensitive   = true
+}
+
+variable "tags" {
+  type        = map(string)
+  description = "Tags or labels applied to all resources in both providers."
+  default = {
+    "Project"     = "Cisco-AI-Defense-Multi-Cloud"
+    "Deployed By" = "Terraform"
+  }
+}
+
+#################################################################
+# Azure-Specific Variables
+#################################################################
+
+variable "azure_subscription_id" {
+  type        = string
+  description = "Azure Subscription ID."
+}
+
+variable "azure_region" {
+  type        = string
+  description = "Azure region for AKS deployment."
+  default     = "eastus"
+}
+
+variable "azure_resource_group_name" {
+  type        = string
+  description = "Name of the Azure Resource Group."
+  default     = "AI-Def-RG-1"
+}
+
+variable "azure_ssh_key_name" {
+  type        = string
+  description = "Name of a pre-existing Azure SSH public key resource."
+  default     = ""
+}
+
+variable "azure_user_managed_identity_name" {
+  type        = string
+  description = "Name for the Azure User-Assigned Managed Identity."
+  default     = "aidefcluster"
+}
+
+variable "aks_gpu_vm_type" {
+  type        = string
+  description = "Azure VM SKU override for the AKS GPU node pool."
+  default     = ""
+}
+
+variable "azure_vpc_cidr" {
+  type        = string
+  description = "VNet CIDR for the Azure deployment. Must not overlap with gcp_vpc_cidr if peered."
+  default     = "10.200.0.0/16"
+}
+
+variable "azure_ingress_ip" {
+  type        = string
+  description = "Static private IP for the Azure AI Defense ingress. Must be within azure_vpc_cidr."
+  default     = "10.200.5.100"
+}
+
+variable "azure_dns_record_name" {
+  type        = string
+  description = "DNS A-record name for the Azure AI Defense endpoint. Must differ from gcp_dns_record_name."
+  default     = "aid-rte-azure"
+}
+
+variable "azure_use_existing_resource_group" {
+  type        = bool
+  description = "Set to true to use a pre-existing Azure Resource Group."
+  default     = false
+}
+
+variable "azure_use_existing_network" {
+  type        = bool
+  description = "Set to true to deploy into a pre-existing Azure VNet."
+  default     = false
+}
+
+variable "azure_existing_network_name" {
+  type        = string
+  description = "Name of the existing Azure VNet to deploy into."
+  default     = ""
+}
+
+variable "azure_use_existing_dns_zone" {
+  type        = bool
+  description = "Set to true to use a pre-existing Azure Private DNS zone."
+  default     = false
+}
+
+variable "azure_existing_dns_zone_resource_group" {
+  type        = string
+  description = "Azure Resource Group containing the existing Private DNS zone."
+  default     = ""
+}
+
+#################################################################
+# GCP-Specific Variables
+#################################################################
+
+variable "gcp_project" {
+  type        = string
+  description = "GCP Project ID."
+}
+
+variable "gcp_region" {
+  type        = string
+  description = "GCP region for GKE deployment."
+  default     = "us-central1"
+}
+
+variable "gcp_ssh_public_key_file" {
+  type        = string
+  description = "Path to the SSH public key file for GKE node access."
+  default     = "~/.ssh/id_rsa.pub"
+}
+
+variable "gke_gpu_machine_type" {
+  type        = string
+  description = "GCE machine type override for the GKE GPU node pool."
+  default     = ""
+}
+
+variable "gke_master_authorized_cidrs" {
+  type = list(object({
+    cidr = string
+    name = string
+  }))
+  description = "CIDRs authorized to access the GKE API server."
+  default     = []
+}
+
+variable "gke_pods_secondary_range_name" {
+  type        = string
+  description = "Name for the GKE pods secondary IP range."
+  default     = "gke-pods"
+}
+
+variable "gke_services_secondary_range_name" {
+  type        = string
+  description = "Name for the GKE services secondary IP range."
+  default     = "gke-services"
+}
+
+variable "gcp_dns_managed_zone_name" {
+  type        = string
+  description = "Name of the Cloud DNS managed zone resource."
+  default     = "aid-hybrid-internal"
+}
+
+variable "gcp_vpc_cidr" {
+  type        = string
+  description = "VPC CIDR for the GCP deployment. Must not overlap with azure_vpc_cidr if peered."
+  default     = "10.201.0.0/16"
+}
+
+variable "gcp_ingress_ip" {
+  type        = string
+  description = "Static private IP for the GCP AI Defense ingress. Must be within gcp_vpc_cidr."
+  default     = "10.201.3.100"
+}
+
+variable "gcp_dns_record_name" {
+  type        = string
+  description = "DNS A-record name for the GCP AI Defense endpoint. Must differ from azure_dns_record_name."
+  default     = "aid-rte-gcp"
+}
+
+variable "gcp_use_existing_network" {
+  type        = bool
+  description = "Set to true to deploy into a pre-existing GCP VPC."
+  default     = false
+}
+
+variable "gcp_existing_network_name" {
+  type        = string
+  description = "Name of the existing GCP VPC network to deploy into."
+  default     = ""
+}
+
+variable "gcp_use_existing_dns_zone" {
+  type        = bool
+  description = "Set to true to use a pre-existing Cloud DNS managed zone."
+  default     = false
+}

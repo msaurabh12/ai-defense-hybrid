@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+mkdir -p ./key-files
+
+# Check if custom certificate files already exist (BYOC)
+if [ "${use_custom_certificate}" = "true" ]; then
+  echo "[INFO] Custom certificate detected — skipping self-signed certificate generation."
+  echo "[INFO] Using certificate files from key-files/ directory."
+  exit 0
+fi
+
+echo "[INFO] Generating self-signed TLS certificate..."
+sudo openssl req -x509 -nodes \
+  -days 365 \
+  -newkey rsa:4096 \
+  -keyout ./key-files/aid-rte-onprem.key \
+  -out ./key-files/aid-rte-onprem.crt \
+  -subj "/OU=AI-Def-LAB/CN=${hostname}.${domain}" \
+  -addext "subjectAltName=IP:${service_ip},DNS:${hostname}.${domain}"

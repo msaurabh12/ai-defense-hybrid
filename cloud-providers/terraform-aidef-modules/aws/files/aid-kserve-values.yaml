@@ -1,0 +1,15 @@
+kserve:
+  enaled: true
+  controller:
+    deploymentMode: "RawDeployment"
+    gateway:
+      disableIngressCreation: true
+    resources:
+      limits:
+        cpu: 200m
+        memory: 1000Mi
+      requests:
+        cpu: 200m
+        memory: 1000Mi
+  modelmesh:
+    enabled: false
