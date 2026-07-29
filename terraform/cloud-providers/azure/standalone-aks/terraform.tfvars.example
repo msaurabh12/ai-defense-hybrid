@@ -1,0 +1,37 @@
+// Remove the # to before configure a value to it.
+// If you dont provide any value, it will take the default value
+
+#############################################################
+#Azure Credentials
+#############################################################
+
+#Azure Cloud Environment Information Variable
+
+azure_subscription_id = ""
+
+#Azure Creditials to access the Azure Cloud (Optional if Azure Enterprise Application is utilized)
+#Otherwise the Azure CLI can be utlized.
+# azure_client_id         = ""
+# azure_client_secret     = ""
+# azure_tenant_id         = ""
+
+#############################################################
+#AI Defense Variable (Example)
+#############################################################
+
+location                                 = "eastus"
+resource_group_name                      = "AI-Def-GV-RG-1"
+vnet_cidr                                = "10.200.0.0/16"
+aks_node_count                           = 4
+aks_vm_size                              = "Standard_NC40ads_H100_v5"
+linux_admin_username                     = "azureadmin"
+ssh_public_key_rg                        = "AI-Def-GV-RG-1"
+ssh_public_key_name                      = "AI-Def-Test"
+private_dns_zone_name                    = "gruveai.com"
+private_dns_a_record                     = "aid-rte-azure"
+ai_def_ingress_private_ip                = "10.200.3.100"
+ai_def_azure_user_managed_identity_name  = "aidefcluster"
+ai_def_cluster_access_ips                = []
+allowed_ingress_ip_ranges                = []
+
+

@@ -1,0 +1,77 @@
+#################################################################
+# Cisco AI Defense Hybrid Connector - Example Variable Values
+#
+# This project uses separate root modules per deployment scenario.
+# Copy the relevant section below into a terraform.tfvars file
+# in the example directory you are deploying from.
+#
+# Deployment directories:
+#   examples/aws/         - AWS/EKS only
+#   examples/azure/       - Azure/AKS only
+#   examples/gcp/         - GCP/GKE only
+#   examples/azure-gcp/   - Azure + GCP multi-cloud
+#   examples/all-providers - All three providers
+#################################################################
+
+#################################################################
+# Single-Provider Example (examples/aws/)
+#################################################################
+# aws_region            = "us-east-1"
+# gpu_model             = "H100"
+# eks_gpu_instance_type = ""   # Auto-selects from gpu_model
+# eks_cluster_version   = "1.31"
+
+#################################################################
+# Single-Provider Example (examples/azure/)
+#################################################################
+# azure_subscription_id            = "your-subscription-id"
+# azure_region                     = "eastus"
+# azure_resource_group_name        = "AI-Def-RG-1"
+# azure_ssh_key_name               = "AI-Def-Test"
+# azure_user_managed_identity_name = "aidefcluster"
+# gpu_model                        = "H100"
+# aks_gpu_vm_type                  = ""   # Auto-selects from gpu_model
+
+#################################################################
+# Single-Provider Example (examples/gcp/)
+#################################################################
+# gcp_project             = "your-gcp-project-id"
+# gcp_region              = "us-central1"
+# gcp_ssh_public_key_file = "~/.ssh/id_rsa.pub"
+# gpu_model               = "H100"
+# gke_gpu_machine_type    = ""   # Auto-selects from gpu_model
+
+#################################################################
+# Multi-Cloud Example (examples/azure-gcp/)
+#################################################################
+# azure_subscription_id = "your-subscription-id"
+# azure_region          = "eastus"
+# azure_vpc_cidr        = "10.200.0.0/16"
+# azure_ingress_ip      = "10.200.5.100"
+# azure_dns_record_name = "aid-rte-azure"
+#
+# gcp_project             = "your-gcp-project-id"
+# gcp_region              = "us-central1"
+# gcp_vpc_cidr            = "10.201.0.0/16"
+# gcp_ingress_ip          = "10.201.3.100"
+# gcp_dns_record_name     = "aid-rte-gcp"
+# gcp_ssh_public_key_file = "~/.ssh/id_rsa.pub"
+#
+# gpu_model     = "H100"
+# dns_zone_name = "gruveai.com"
+
+#################################################################
+# AI Defense API Key (any deployment)
+#################################################################
+# Obtain from Cisco AI Defense console > Hybrid Connector > Deploy Connector.
+# If not set, a placeholder "<Insert AI Def Install API Key>" is placed
+# in the install script for you to update manually before running.
+# aidef_api_key = "your-api-key-here"
+
+#################################################################
+# Existing Infrastructure Options (any deployment)
+#################################################################
+# use_existing_network   = true
+# existing_network_name  = "my-existing-vpc"
+# use_existing_dns_zone  = true
+# use_custom_certificate = true   # Place certs in prerequisites/certificate/

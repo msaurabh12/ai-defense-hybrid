@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Cisco AI Defense Hybrid Connector - Azure/AKS Combined Installation
+set -e
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+print_info()    { echo -e "$${BLUE}[INFO]$${NC} $1"; }
+print_success() { echo -e "$${GREEN}[SUCCESS]$${NC} $1"; }
+print_warning() { echo -e "$${YELLOW}[WARNING]$${NC} $1"; }
+
+SCRIPTS_DIR="${scripts_dir}"
+
+print_info "Step 1: Connecting to AKS Cluster..."
+bash "$SCRIPTS_DIR/script-aks-connect.sh"
+
+print_info "Step 2: Preparing cluster (node labels, GPU drivers, KServe)..."
+bash "$SCRIPTS_DIR/script-aks-ai-def-cluster-prep.sh"
+
+print_info "Step 3: Creating TLS certificates..."
+bash "$SCRIPTS_DIR/script-aks-ai-def-create-cert.sh"
+
+print_info "Step 4: Installing kgateway ingress..."
+bash "$SCRIPTS_DIR/script-aks-ai-def-kgw.sh"
+
+print_info "Step 5: Installing Cisco AI Defense..."
+bash "$SCRIPTS_DIR/script-aks-ai-def-install.sh"
+
+print_info "Step 6: Setting up Azure monitoring..."
+bash "$SCRIPTS_DIR/script-aks-ai-def-monitor.sh"
+
+print_success "AI Defense Hybrid Connector installation complete on AKS!"

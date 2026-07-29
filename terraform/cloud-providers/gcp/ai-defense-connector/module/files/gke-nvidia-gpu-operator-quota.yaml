@@ -1,0 +1,33 @@
+---
+# Cisco AI Defense Hybrid Connector - NVIDIA GPU Operator Resource Quota
+#
+# Applies to the gpu-operator namespace. Permits up to 100 pods that
+# carry system-node-critical or system-cluster-critical priority classes,
+# which are required by the NVIDIA device plugin and GPU feature discovery
+# components.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: gpu-operator-quota
+  namespace: gpu-operator
+spec:
+  hard:
+    pods: "100"
+  scopeSelector:
+    matchExpressions:
+      - operator: In
+        scopeName: PriorityClass
+        values:
+          - system-node-critical
+          - system-cluster-critical
+
+---
+# Priority class for AI Defense GPU workloads. Ensures AI Defense
+# inference pods are scheduled ahead of standard workloads.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: ai-defense-gpu-critical
+value: 1000000
+globalDefault: false
+description: "Priority class for Cisco AI Defense GPU workloads."

@@ -1,0 +1,98 @@
+---
+# Cisco AI Defense Hybrid Connector - kgateway Gateway and HTTPRoute Configuration
+#
+# Defines the Gateway resource (backed by a GCP Internal Load Balancer)
+# and three HTTPRoute resources:
+#   - HTTP -> HTTPS redirect (301)
+#   - /api/v1/inspect -> ai-defense-apigateway:8080
+#   - / (catch-all) -> ai-defense-proxy-service:8080
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: ai-defense-ingress
+  namespace: ai-defense-onprem
+  annotations:
+    networking.gke.io/load-balancer-type: "Internal"
+spec:
+  gatewayClassName: kgateway
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: ${ai_def_hostname}.${ai_def_domain}
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: ${ai_def_hostname}.${ai_def_domain}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: aid-gruveai-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ai-defense-http-redirect
+  namespace: ai-defense-onprem
+spec:
+  parentRefs:
+    - name: ai-defense-ingress
+      sectionName: http
+  hostnames:
+    - ${ai_def_hostname}.${ai_def_domain}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ai-defense-api-route
+  namespace: ai-defense-onprem
+spec:
+  parentRefs:
+    - name: ai-defense-ingress
+      sectionName: https
+  hostnames:
+    - ${ai_def_hostname}.${ai_def_domain}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/v1/inspect
+      backendRefs:
+        - name: ai-defense-apigateway
+          port: 8080
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ai-defense-proxy-route
+  namespace: ai-defense-onprem
+spec:
+  parentRefs:
+    - name: ai-defense-ingress
+      sectionName: https
+  hostnames:
+    - ${ai_def_hostname}.${ai_def_domain}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: ai-defense-proxy-service
+          port: 8080
